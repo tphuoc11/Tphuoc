@@ -1,0 +1,143 @@
+========================
+--  IMgayHub | PLAYABLE DEMO
+--========================
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+local TweenService = game:GetService("TweenService")
+
+-- Clear old UI
+if PlayerGui:FindFirstChild("ImgayHub") then
+    PlayerGui.ImgayHub:Destroy()
+end
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui", PlayerGui)
+ScreenGui.Name = "ImgayHub"
+ScreenGui.ResetOnSpawn = false
+
+-- Main
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0,420,0,300)
+Main.Position = UDim2.new(0.5,-210,0.5,-150)
+Main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Main.BorderSizePixel = 0
+Main.Visible = false
+Main.Active = true
+Main.Draggable = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,12)
+
+-- Header
+local Header = Instance.new("TextLabel", Main)
+Header.Size = UDim2.new(1,0,0,40)
+Header.BackgroundColor3 = Color3.fromRGB(35,35,35)
+Header.Text = "🔥 ImgayHub | Demo Chơi Ngay"
+Header.TextColor3 = Color3.new(1,1,1)
+Header.Font = Enum.Font.GothamBold
+Header.TextSize = 16
+Header.BorderSizePixel = 0
+Instance.new("UICorner", Header).CornerRadius = UDim.new(0,12)
+
+-- Open Button
+local OpenBtn = Instance.new("ImageButton", ScreenGui)
+OpenBtn.Size = UDim2.new(0,80,0,80)
+OpenBtn.Position = UDim2.new(0,20,0.5,-40)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(30,30,30)
+OpenBtn.BorderSizePixel = 0
+OpenBtn.Image = "rbxassetid://PUT_IMAGE_ID_HERE"
+Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(1,0)
+
+OpenBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- Notify safe
+local function Notify(txt)
+    pcall(function()
+        game.StarterGui:SetCore("SendNotification",{
+            Title="ImgayHub",
+            Text=txt,
+            Duration=3
+        })
+    end)
+end
+
+-- Button creator
+local function Button(text,y)
+    local b = Instance.new("TextButton", Main)
+    b.Size = UDim2.new(0.9,0,0,36)
+    b.Position = UDim2.new(0.05,0,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.Gotham
+    b.TextSize = 14
+    b.Text = text
+    b.BorderSizePixel = 0
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,8)
+    return b
+end
+
+-- Progress bar (Auto Farm Demo)
+local BarBG = Instance.new("Frame", Main)
+BarBG.Size = UDim2.new(0.9,0,0,16)
+BarBG.Position = UDim2.new(0.05,0,0,200)
+BarBG.BackgroundColor3 = Color3.fromRGB(50,50,50)
+BarBG.BorderSizePixel = 0
+Instance.new("UICorner", BarBG).CornerRadius = UDim.new(1,0)
+
+local Bar = Instance.new("Frame", BarBG)
+Bar.Size = UDim2.new(0,0,1,0)
+Bar.BackgroundColor3 = Color3.fromRGB(0,170,255)
+Instance.new("UICorner", Bar).CornerRadius = UDim.new(1,0)
+
+-- Buttons
+local AutoFarm = Button("⚔️ Auto Farm : OFF",60)
+local Teleport = Button("🌀 Teleport (Menu)",110)
+local ESP = Button("👁️ ESP Player (Demo)",160)
+local Close = Button("❌ Đóng Hub",240)
+
+-- Auto Farm demo logic
+local farming = false
+local level = 1
+
+AutoFarm.MouseButton1Click:Connect(function()
+    farming = not farming
+    AutoFarm.Text = farming and "⚔️ Auto Farm : ON" or "⚔️ Auto Farm : OFF"
+
+    if farming then
+        task.spawn(function()
+            while farming do
+                Bar.Size = UDim2.new(0,0,1,0)
+                TweenService:Create(
+                    Bar,
+                    TweenInfo.new(2),
+                    {Size = UDim2.new(1,0,1,0)}
+                ):Play()
+                task.wait(2)
+                level += 1
+                Notify("Đã lên Level " .. level .. " (Demo)")
+            end
+        end)
+    end
+end)
+
+-- Teleport demo
+Teleport.MouseButton1Click:Connect(function()
+    Notify("Teleport Demo:\n• Jungle\n• Desert\n• Sky Island")
+end)
+
+-- ESP demo
+ESP.MouseButton1Click:Connect(function()
+    local names = {}
+    for _,p in pairs(Players:GetPlayers()) do
+        table.insert(names,p.Name)
+    end
+    Notify("Player trong server:\n"..table.concat(names,", "))
+end)
+
+Close.MouseButton1Click:Connect(function()
+    Main.Visible = false
+end)
+
+Notify("ImgayHub Demo đã load – chơi ngay được!")
